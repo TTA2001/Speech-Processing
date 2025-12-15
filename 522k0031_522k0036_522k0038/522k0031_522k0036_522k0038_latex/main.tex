@@ -1,0 +1,1007 @@
+\documentclass[12pt,a4paper]{article}
+
+% ====== BASIC PACKAGES ======
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{cite}
+
+\setlength{\parindent}{0em}          % no indent at paragraph start
+\setlength{\parskip}{0.5\baselineskip}  % spacing between paragraphs
+
+\renewcommand{\figurename}{Figure}
+
+\geometry{
+  left=3cm,
+  right=3cm,
+  top=2.5cm,
+  bottom=2.5cm
+}
+
+\onehalfspacing
+
+\begin{document}
+
+% ==========================================
+% COVER PAGE 1
+% ==========================================
+\begin{titlepage}
+    \centering
+
+    VIETNAM GENERAL CONFEDERATION OF LABOUR\\[0.5em]
+    {\bfseries TON DUC THANG UNIVERSITY}\\[0.5em]
+    FACULTY OF INFORMATION TECHNOLOGY\\[3cm]
+
+    \vspace{1.5cm}
+    \includegraphics[width=0.35\textwidth]{logo}
+    \vspace{2cm}
+
+    Pham Thai An Binh -- 522K0031\\
+    Tran Thien An -- 522K0038\\
+    Tran Hoang Hieu -- 522K0036\\[3cm]
+
+    {\Large\bfseries FINAL ESSAY\\[0.5cm]
+    INTRODUCTION TO SPEECH PROCESSING}\\[4cm]
+
+    HO CHI MINH CITY, YEAR 2025
+
+\end{titlepage}
+
+% ==========================================
+% COVER PAGE 2 (WITH INSTRUCTOR)
+% ==========================================
+\begin{titlepage}
+    \centering
+
+    VIETNAM GENERAL CONFEDERATION OF LABOUR\\[0.5em]
+    {\bfseries TON DUC THANG UNIVERSITY}\\[0.5em]
+    FACULTY OF INFORMATION TECHNOLOGY\\[3cm]
+
+    \vspace{1.5cm}
+    \includegraphics[width=0.35\textwidth]{logo}
+    \vspace{2cm}
+
+    Pham Thai An Binh -- 522K0031\\
+    Tran Thien An -- 522K0038\\
+    Tran Hoang Hieu -- 522K0036\\[2cm]
+
+    {\Large\bfseries FINAL ESSAY\\[0.5cm]
+    INTRODUCTION TO SPEECH PROCESSING}\\[2cm]
+
+    {\large Instructor}\\[0.3cm]
+    Nguyễn Chí Thiện, Ph.D\\[2cm]
+
+    HO CHI MINH CITY, YEAR 2025
+
+\end{titlepage}
+
+% ==========================================
+% ACKNOWLEDGMENTS
+% ==========================================
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+
+We would like to sincerely thank Nguyen Chi Thien for the guidance and support
+throughout this course and during the preparation of this final essay.
+
+\vspace{3cm}
+
+Ho Chi Minh City, April 14th, 2025
+
+\vspace{1cm}
+
+\begin{tabular}{p{0.3\linewidth}p{0.3\linewidth}p{0.3\linewidth}}
+\centering An & \centering Binh & \centering Hieu \tabularnewline
+\centering Tran Thien An & \centering Pham Thai An Binh & \centering Tran Hoang Hieu
+\end{tabular}
+
+\newpage
+
+% ==========================================
+% TABLE OF CONTENTS
+% ==========================================
+\tableofcontents
+\newpage
+
+% ==========================================
+% 1 INTRODUCTION
+% ==========================================
+\section{Introduction}
+
+\subsection{Background and Rationale}
+
+Speech is one of the most natural and efficient ways for humans to communicate.
+With the rapid development of digital technologies, speech processing has
+become a core component in many modern applications such as automatic speech
+recognition, speaker verification, voice-controlled interfaces, and
+human--computer interaction \cite{rabiner_schafer1978,oppenheim_schafer2010,
+quatieri2002,benesty2008}. In these systems, it is often essential to analyse
+not only the linguistic content of speech, but also low-level acoustic
+properties such as pitch, energy and spectral characteristics, which provide
+important cues about the speaker and the message \cite{deller2000,hansen2008}.
+
+Among these properties, the fundamental frequency ($F_0$, or pitch) plays a
+central role. Accurate pitch estimation supports tasks such as voiced/unvoiced
+detection, prosody analysis, speech coding and synthesis, and even
+speaker-related applications \cite{rabiner_pitch_survey,hess1983,cheveigne_kawahara2002}.
+However, real-world speech is typically affected by background noise, channel
+distortions and recording constraints, which make robust pitch analysis
+challenging. This project is motivated by the need for an effective and
+transparent approach to pitch detection in speech signals that can be
+implemented with basic signal-processing tools, evaluated on real data and used
+as a building block for downstream applications.
+
+\subsection{Project Objectives}
+
+The overall objective of this project is to design, implement and evaluate a
+short-time pitch detection system for recorded speech signals. The system
+focuses on low-level acoustic information and is intended to provide a solid
+basis for subsequent speech processing tasks \cite{oppenheim_schafer2010,
+deller2000}.
+
+More specifically, the project aims to:
+\begin{itemize}
+    \item Develop a clear understanding of the theoretical foundations of
+    speech representation in the time and frequency domains, with an emphasis
+    on the quasi-periodic nature of voiced speech;
+    \item Study three classical pitch detection methods: Short-Time
+    Autocorrelation (ACF), the Average Magnitude Difference Function (AMDF) and
+    Cepstral-based pitch detection and express them in a unified mathematical
+    framework;
+    \item Implement these algorithms in Python using a common short-time
+    analysis front-end and simple voicing decision rules;
+    \item Compare their behaviour on real speech recordings using a modern
+    reference method (pYIN) and visual inspection of pitch contours
+    \cite{cheveigne_kawahara2002,mcfee_librosa2015};
+    \item Demonstrate the impact of pitch estimation quality on a simple
+    downstream task, namely speaker recognition based on statistical pitch
+    features \cite{furui_speaker_recognition,reynolds1995}.
+\end{itemize}
+
+Through this process, the project intends not only to deliver working
+implementations, but also to provide a structured framework that can be
+extended or integrated into more advanced speech processing applications.
+
+\subsection{Scope of the Project}
+
+The scope of this project is deliberately restricted to the analysis of
+mono-channel recorded speech signals in controlled or semi-controlled acoustic
+environments. The work concentrates on short-time, low-level processing
+operations such as framing, windowing, spectral estimation and basic feature
+extraction for pitch detection \cite{oppenheim_schafer2010,quatieri2002}.
+High-level tasks, for example large-vocabulary automatic speech recognition,
+natural language understanding, emotion recognition or full-fledged speaker
+identification systems, are considered beyond the scope of the present study.
+
+Furthermore, the project primarily addresses offline processing of stored
+recordings rather than real-time or embedded implementation. Issues related to
+hardware optimisation, strict latency constraints or large-scale deployment are
+acknowledged as important but are left for future work. These restrictions
+allow us to maintain a clear focus on the core signal-processing aspects and to
+provide a detailed analysis of the selected methods.
+
+\subsection{Research Methodology}
+
+The methodology adopted in this project consists of the following steps:
+\begin{enumerate}
+    \item \textbf{Literature Review} -- Study standard textbooks and research
+    papers on digital speech processing and pitch detection, with particular
+    attention to Autocorrelation-based methods, AMDF, Cepstral analysis and the
+    YIN algorithm \cite{rabiner_schafer1978,quatieri2002,
+    rabiner_pitch_survey,cheveigne_kawahara2002,hess1983}.
+    \item \textbf{Problem Formulation} -- Formally define the short-time pitch
+    detection task, the representation of the input signal $x[n]$, and the
+    desired output sequence of $F_0$ values and voicing decisions for each
+    analysis frame.
+    \item \textbf{Algorithm Design} -- Derive three pitch detection algorithms
+    (Autocorrelation (ACF), AMDF and Cepstral-based) within a common short-time
+    framework, including pre-processing, framing, windowing, computation of
+    periodicity measures, peak or minimum selection, and voicing decisions.
+    \item \textbf{Implementation} -- Implement the algorithms in Python using
+    NumPy and related libraries, with clear documentation and comments that
+    follow the mathematical formulation \cite{oliphant2006,hunter_matplotlib2007,vanrossum1995}.
+    \item \textbf{Experimentation and Evaluation} -- Design and run two
+    experiments: (i) a comparative analysis of the three algorithms on a
+    recorded speech utterance using pYIN as a reference tracker, and (ii) an
+    application experiment where simple pitch statistics are used as features
+    for speaker recognition \cite{cheveigne_kawahara2002,mcfee_librosa2015,
+    furui_speaker_recognition,sklearn2011}.
+    \item \textbf{Analysis and Discussion} -- Interpret the experimental
+    results, highlight strengths and weaknesses of each method, and relate
+    observations back to theoretical expectations and practical considerations.
+\end{enumerate}
+
+% ==========================================
+% 2 LITERATURE REVIEW
+% ==========================================
+\clearpage
+\section{Literature Review}
+
+In this project, we study the problem of estimating the fundamental frequency
+($F_0$) of speech. This problem has been explored for many decades, and a wide
+variety of pitch detection algorithms has been proposed
+\cite{rabiner_pitch_survey,hess1983,drugman2012}. Although the details differ,
+most methods seek to exploit the quasi-periodic structure of voiced speech in
+either the time domain or the frequency domain. In this section, we provide an
+overview of the main ideas relevant to our work and highlight three classical
+methods that we will analyse in more detail in later sections: Short-Time
+Autocorrelation, the Average Magnitude Difference Function (AMDF) and
+Cepstral-based pitch detection. We also briefly discuss the YIN algorithm as a
+modern reference method.
+
+\subsection{Overview of Pitch Detection Methods}
+
+We denote by $x[n]$ a discrete-time speech signal sampled at a frequency $F_s$.
+In short-time analysis, we divide $x[n]$ into overlapping frames and process
+each frame independently. For each frame, a pitch detector aims to decide
+whether the frame is voiced and, if so, to estimate its fundamental period
+$T_0$ and fundamental frequency $F_0 = 1/T_0$.
+
+In voiced regions, the speech signal is approximately quasi-periodic due to the
+vibration of the vocal folds. This periodicity appears as a similarity between
+the waveform and a delayed version of itself in the time domain, and as a
+harmonic pattern in the frequency domain \cite{deller2000,quatieri2002}.
+Time-domain methods, such as autocorrelation and AMDF, operate directly on the
+waveform and attempt to measure lag-dependent similarity or difference.
+Frequency-domain methods, such as cepstral analysis, operate on spectral
+representations and look for patterns related to harmonic spacing and periodic
+excitation \cite{oppenheim_schafer2010,bogert1963,noll1967}.
+
+Beyond these classical techniques, more advanced methods combine time- and
+frequency-domain cues, incorporate perceptual considerations or use
+machine-learning models trained on large datasets
+\cite{drugman2012,airas2008,eyben2010}. However, for an educational and
+analytically oriented project like ours, the classical methods remain
+particularly attractive because their behaviour can be clearly explained and
+directly related to basic signal-processing concepts.
+
+\subsection{Classical Time-Domain Methods}
+
+Time-domain pitch detection methods exploit the quasi-periodicity of voiced
+speech directly on the waveform. They typically operate on short, overlapping
+frames and analyse the relationship between a frame and a delayed version of
+itself. Two of the most widely studied approaches in this family are
+autocorrelation-based methods and the average magnitude difference function
+(AMDF) \cite{rabiner_pitch_survey,hess1983}.
+
+\subsubsection{Autocorrelation-Based Methods (ACF)}
+
+Short-time autocorrelation is a classical and widely used approach to pitch
+detection. The core idea is that, in a voiced frame, the waveform resembles a
+time-shifted version of itself when the shift equals one pitch period.
+Autocorrelation provides a direct quantitative measure of this resemblance
+\cite{rabiner_pitch_survey}.
+
+In a typical formulation, the speech signal is divided into short, overlapping
+frames, each multiplied by a smooth analysis window to reduce boundary effects.
+For each frame, a short-time autocorrelation function is computed over a range
+of lags. The zero-lag value reflects the frame energy, while non-zero lags
+describe how similar the frame is to delayed copies of itself. A plausible
+pitch range (for example, 60--400~Hz for adult speech) is converted into a
+corresponding lag interval, and prominent peaks of the autocorrelation within
+this interval are interpreted as candidates for the pitch period
+\cite{deller2000,quatieri2002}.
+
+Autocorrelation-based methods are attractive because they have a clear physical
+interpretation and can be implemented using only basic operations such as
+multiplications and summations. They are relatively robust in moderately noisy
+conditions and have therefore been used in many speech coding and analysis
+systems \cite{kleijn1998}. However, they are also known to suffer from
+characteristic errors such as pitch doubling or halving, which occur when
+secondary peaks of the autocorrelation are confused with the main peak
+corresponding to the true period \cite{rabiner_pitch_survey,hess1983}.
+
+\subsubsection{Average Magnitude Difference Function (AMDF)}
+
+The average magnitude difference function (AMDF) provides an alternative
+time-domain measure of periodicity. Conceptually, it is closely related to
+autocorrelation but replaces products with absolute differences. Instead of
+measuring similarity through the product of samples, AMDF measures how
+different a frame is from a delayed copy of itself \cite{noll1967,hess1983}.
+
+For each lag, AMDF computes the average absolute difference between the current
+frame and a time-shifted version of the same frame. When the lag matches the
+true pitch period, the two sequences are similar and the average difference
+tends to be small. Potential pitch periods can therefore be associated with
+local minima of the AMDF within a lag interval derived from the expected pitch
+range \cite{liu1968}.
+
+Because it is based on absolute differences rather than products, AMDF may be
+less sensitive to slow changes in spectral envelope and can be implemented
+efficiently on simple hardware. On the other hand, AMDF curves often appear
+flatter and less sharply peaked than autocorrelation functions, especially in
+noisy or weakly periodic conditions. This can make it more difficult to locate
+a distinct minimum corresponding to the pitch period and can increase the
+reliance on additional smoothing or decision rules \cite{atak1999,hess1983}.
+
+\subsection{Frequency-Domain Methods}
+
+\subsubsection{Cepstral-Based Pitch Detection}
+
+Frequency-domain pitch detectors exploit the fact that periodic excitation in
+the time domain produces a harmonic spectrum in the frequency domain. Cepstral
+methods form a particularly influential family of such approaches
+\cite{bogert1963,noll1967,oppenheim_schafer2010}.
+
+The basic idea of cepstral pitch detection is to analyse the logarithm of the
+magnitude spectrum of each frame. Taking the logarithm tends to separate the
+slowly varying spectral envelope, associated with the vocal tract, from the
+fine harmonic structure, associated with pitch. When an inverse Fourier
+transform is applied to this log-magnitude spectrum, the result is the
+cepstrum, a pseudo-time representation in which periodicity in the original
+signal appears as a distinct peak at a ``quefrency'' corresponding to the pitch
+period \cite{bogert1963,noll1967}.
+
+Cepstral methods have been widely used for both speech and audio analysis,
+including pitch detection and pitch-synchronous processing
+\cite{quatieri2002,oppenheim_schafer2010}. They are attractive because they
+decouple the spectral envelope from the excitation, which can improve
+robustness to changes in vocal-tract configuration. However, they are
+computationally more demanding than simple time-domain techniques, since they
+require both forward and inverse spectral transforms. Their performance can
+also degrade in the presence of strong noise or reverberation, where the
+harmonic structure becomes blurred and cepstral peaks are less distinct
+\cite{hess1983,drugman2012}.
+
+\subsection{The YIN Algorithm as a Reference Method}
+
+Among modern pitch detection algorithms, the YIN algorithm is often cited as a
+robust and relatively simple reference. It can be viewed as a refined
+time-domain method that combines elements of autocorrelation and AMDF with
+carefully designed decision rules \cite{cheveigne_kawahara2002}.
+
+Instead of directly using autocorrelation, YIN defines a difference function between a frame and a delayed version of itself and then applies a cumulative mean normalisation to obtain a modified difference curve. This curve is constructed so that the first significant minimum within the pitch lag range corresponds to the fundamental period. A simplified expression of the core idea can be written as
+\[
+d[k] = \sum_{n} \bigl(x[n] - x[n+k]\bigr)^2, 
+\quad
+d'(k) = \frac{d[k]}{\frac{1}{k} \sum_{j=1}^{k} d[j]},
+\]
+where $d[k]$ is the raw difference function and $d'(k)$ is its normalised version. The algorithm then selects the first lag $k$ for which $d'(k)$ falls below a given threshold and is a local minimum, and converts this lag into a pitch estimate.
+
+YIN and its probabilistic extension pYIN have become widely used in both speech
+and music applications and are commonly treated as baselines in comparative
+studies of pitch trackers \cite{cheveigne_kawahara2002,mcfee_librosa2015,
+mauch2014}. They illustrate how careful post-processing and decision logic can
+significantly improve the robustness of time-domain periodicity measures.
+
+\subsection{Motivation for the ACF Approach}
+
+The literature shows that many different strategies can be used to estimate the
+fundamental frequency of speech, each with its own advantages and limitations.
+Autocorrelation offers a clear physical interpretation and a straightforward
+implementation. AMDF provides an alternative time-domain measure that replaces
+multiplications with absolute differences. Cepstral methods move to the
+frequency domain and exploit the separation between spectral envelope and
+harmonic structure \cite{rabiner_pitch_survey,quatieri2002,oppenheim_schafer2010}.
+
+More sophisticated algorithms, such as YIN and various hybrid or
+machine-learning-based methods, can achieve higher accuracy in challenging
+conditions but at the cost of increased complexity and reduced transparency
+\cite{drugman2012,airas2008,eyben2010}. For our educational project, where we
+aim to connect theory, algorithms and implementation in a clear way, the
+classical methods are particularly appropriate.
+% ==========================================
+% 3 PROBLEM STATEMENT AND RELATED DEFINITIONS
+% ==========================================
+\clearpage
+\section{Problem's Statements and Related Definitions}
+
+In this section, we formalise the pitch detection problem that we address in
+this project and introduce the notation and definitions that we will use
+throughout the report.
+
+\subsection{Signal Model and Assumptions}
+
+We denote by $x[n]$ a discrete-time speech signal obtained by sampling a
+continuous-time waveform $x(t)$ at a sampling frequency $F_s$ (Hz):
+\begin{equation}
+    x[n] = x\!\left(\frac{n}{F_s}\right), \qquad n = 0,1,\dots,L-1,
+\end{equation}
+where $L$ is the total number of samples in the recording.
+
+We assume that the speech signal consists of an alternating sequence of
+\emph{voiced} and \emph{unvoiced} segments \cite{deller2000,quatieri2002}:
+\begin{itemize}
+    \item In voiced segments, the signal is approximately quasi-periodic with a
+    slowly varying fundamental period $T_0$ and fundamental frequency
+    $F_0 = 1/T_0$.
+    \item In unvoiced segments, the signal is more noise-like or aperiodic, and
+    no meaningful fundamental frequency can be defined.
+\end{itemize}
+Our goal is to estimate, for each short-time frame of $x[n]$, whether it is
+voiced and, if so, to estimate the corresponding value of $F_0$.
+
+\subsection{Short-Time Framing and Windowing}
+
+We analyse the signal using a standard short-time processing framework
+\cite{oppenheim_schafer2010,quatieri2002}. We choose a frame length $N$ (in
+samples) and a hop size $H$ (in samples). The $m$-th frame, for
+$m = 0,1,\dots,M-1$, is defined as
+\begin{equation}
+    x_m[n] = x[n + mH], \qquad 0 \leq n < N,
+\end{equation}
+where $M$ is the total number of frames that fit into the signal.
+
+To reduce spectral leakage and boundary effects, we apply a deterministic
+analysis window $w[n]$ of length $N$ (for example, a Hamming window). The
+windowed frame is given by
+\begin{equation}
+    \tilde{x}_m[n] = x_m[n]\,w[n], \qquad 0 \leq n < N.
+\end{equation}
+
+We also define the short-time energy of frame $m$ as
+\begin{equation}
+    E_m = \sum_{n=0}^{N-1} \tilde{x}_m^2[n],
+\end{equation}
+which we will later use as one of the cues for voicing decisions.
+
+\subsection{Fundamental Period, Pitch Range and Fundamental Frequency}
+
+In a voiced frame, the speech signal exhibits a quasi-periodic structure with a
+fundamental period $T_0(m)$ (in seconds) for frame $m$. In discrete time, this
+period corresponds to a lag $k_0(m)$ (in samples) such that
+\begin{equation}
+    T_0(m) = \frac{k_0(m)}{F_s}, \qquad F_0(m) = \frac{1}{T_0(m)} = \frac{F_s}{k_0(m)}.
+\end{equation}
+
+We restrict our search to a plausible pitch range $[f_{\min}, f_{\max}]$ for
+human speech \cite{rabiner_pitch_survey,hess1983}. This frequency range is
+converted into a corresponding range of lags:
+\begin{equation}
+    k_{\min} = \left\lfloor \frac{F_s}{f_{\max}} \right\rfloor, 
+    \qquad 
+    k_{\max} = \left\lfloor \frac{F_s}{f_{\min}} \right\rfloor.
+\end{equation}
+All three algorithms that we implement (ACF, AMDF and cepstral pitch
+detection) will search for a dominant periodicity within this lag (or
+quefrency) interval.
+
+\subsection{Algorithm 1: Short-Time Autocorrelation Function (ACF)}
+
+The short-time autocorrelation function provides a time-domain measure of
+similarity between a windowed frame and a delayed version of itself. For frame
+$m$, we define the (non-normalised) short-time autocorrelation as
+\begin{equation}
+    R_m[k] = \sum_{n=0}^{N-1-k} \tilde{x}_m[n]\,\tilde{x}_m[n+k], 
+    \qquad 0 \leq k < N,
+\end{equation}
+and the corresponding normalised form
+\begin{equation}
+    \hat{R}_m[k] = \frac{R_m[k]}{R_m[0]}, \qquad 0 \leq k < N,
+\end{equation}
+where $R_m[0]$ coincides with the short-time energy $E_m$. In a voiced frame,
+$\hat{R}_m[k]$ typically exhibits a local maximum at a non-zero lag $k_0(m)$
+that corresponds to the fundamental period \cite{rabiner_pitch_survey,
+deller2000,hess1983}.
+
+Our autocorrelation-based pitch detector therefore:
+\begin{itemize}
+    \item computes $\hat{R}_m[k]$ for each frame $m$;
+    \item restricts the search to $k \in [k_{\min}, k_{\max}]$;
+    \item finds the lag $k_0(m)$ that maximises $\hat{R}_m[k]$ in this
+    interval;
+    \item converts $k_0(m)$ into a pitch estimate $F_0(m) = F_s / k_0(m)$.
+\end{itemize}
+Frames in which the maximum value of $\hat{R}_m[k]$ in the pitch range is too
+small will be treated as unvoiced.
+
+\subsection{Algorithm 2: Average Magnitude Difference Function (AMDF)}
+
+The average magnitude difference function provides an alternative time-domain
+measure of periodicity that uses absolute differences instead of products. For
+frame $m$, we define the AMDF as
+\begin{equation}
+    D_m[k] = \frac{1}{N-k} \sum_{n=0}^{N-1-k} \left|\tilde{x}_m[n] - \tilde{x}_m[n+k]\right|, 
+    \qquad 0 \leq k < N.
+\end{equation}
+When $k$ is close to the true pitch period in samples, the two sequences
+$\tilde{x}_m[n]$ and $\tilde{x}_m[n+k]$ are similar, and $D_m[k]$ tends to be
+small. Potential pitch periods can therefore be associated with local minima of
+$D_m[k]$ within the lag range $[k_{\min}, k_{\max}]$ \cite{noll1967,liu1968}.
+
+Our AMDF-based pitch detector:
+\begin{itemize}
+    \item Computes $D_m[k]$ for each frame $m$;
+    \item Restricts the search to $k \in [k_{\min}, k_{\max}]$;
+    \item Finds the lag $k_0(m)$ that minimises $D_m[k]$ in this interval;
+    \item Converts $k_0(m)$ into a pitch estimate $F_0(m) = F_s / k_0(m)$.
+\end{itemize}
+As with the ACF, we classify a frame as unvoiced if the minimum of $D_m[k]$
+within the pitch range does not satisfy a simple reliability criterion (for
+example, if the minimum is not sufficiently pronounced).
+
+\subsection{Algorithm 3: Cepstral Representation and Pitch Detection}
+
+Cepstral pitch detection is a frequency-domain technique that exploits the
+harmonic structure of voiced speech \cite{bogert1963,noll1967,quatieri2002}.
+For each windowed frame $\tilde{x}_m[n]$, we compute its discrete Fourier
+transform (DFT)
+\begin{equation}
+    X_m[k] = \sum_{n=0}^{N-1} \tilde{x}_m[n]\,e^{-j 2\pi kn/N}, 
+    \qquad 0 \leq k < N,
+\end{equation}
+and consider the magnitude spectrum $|X_m[k]|$. Periodic excitation in the
+time domain produces harmonics in the frequency domain at approximately integer
+multiples of $F_0(m)$.
+
+In cepstral analysis, we first take the logarithm of the magnitude spectrum,
+and then apply an inverse DFT to obtain the real cepstrum:
+\begin{equation}
+    c_m[q] = \frac{1}{N} \sum_{k=0}^{N-1} \log\left(|X_m[k]|\right)\,e^{j 2\pi k q / N}, 
+    \qquad 0 \leq q < N,
+\end{equation}
+where $q$ is the quefrency index (in samples). Periodicity in the original
+signal leads to a prominent peak in $c_m[q]$ at a quefrency $q_0(m)$
+corresponding to the pitch period in samples:
+\begin{equation}
+    q_0(m) \approx k_0(m) \approx \frac{F_s}{F_0(m)}.
+\end{equation}
+
+Our cepstral pitch detector:
+\begin{itemize}
+    \item Computes the magnitude spectrum and real cepstrum $c_m[q]$ for each
+    frame;
+    \item Restricts the search to quefrencies $q$ that correspond to the lag
+    range $[k_{\min}, k_{\max}]$;
+    \item Finds the quefrency $q_0(m)$ at which $c_m[q]$ is maximised in this
+    interval;
+    \item Converts $q_0(m)$ into a pitch estimate $F_0(m) = F_s / q_0(m)$.
+\end{itemize}
+If no clear cepstral peak is present in the pitch range, we classify the frame
+as unvoiced.
+
+\subsection{Voicing Decision and Output Representation}
+
+For each frame $m$, our algorithms must make two decisions:
+\begin{enumerate}
+    \item Whether the frame is voiced or unvoiced;
+    \item If voiced, which value of $F_0(m)$ to output.
+\end{enumerate}
+
+We rely on two complementary cues:
+\begin{itemize}
+    \item \textbf{Short-time energy} $E_m$, which tends to be higher in voiced
+    frames and lower in unvoiced or silent frames;
+    \item A \textbf{Periodicity measure} derived from each method:
+    \begin{itemize}
+        \item The maximum normalised autocorrelation value $r_{\max}(m)$ in the
+        pitch range for the ACF algorithm;
+        \item The minimum AMDF value $D_{\min}(m)$ in the pitch range for the
+        AMDF algorithm;
+        \item The maximum cepstral peak $c_{\max}(m)$ in the pitch range for
+        the cepstral method.
+    \end{itemize}
+\end{itemize}
+
+We define method-specific thresholds (for example, an autocorrelation
+threshold, an AMDF contrast threshold or a cepstral peak threshold) and
+combine them with an energy threshold $E_{\min}$ to obtain a binary voicing
+decision $\text{voiced}(m) \in \{\text{true}, \text{false}\}$. For voiced
+frames, we output a non-zero $F_0(m)$; for unvoiced frames, we set
+$F_0(m) = 0$ or mark the pitch as undefined.
+
+Finally, we represent the output of each algorithm as a sequence
+\begin{equation}
+    \left\{F_0(m), \text{voiced}(m)\right\}_{m=0}^{M-1},
+\end{equation}
+which forms the frame-level pitch contour and voicing pattern for the entire
+signal. In the next section, we translate these definitions into explicit
+pseudocode that mirrors our Python implementation.
+
+% ==========================================
+% 4 PSEUDOCODES OF ALGORITHMS
+% ==========================================
+\clearpage
+\section{Pseudocodes of Algorithms}
+
+In this section, we summarise the three pitch detection methods that we
+implement. For each method, we first give a short explanation of the idea and
+then present the corresponding pseudocode in a compact algorithm format,
+following standard notation for speech-processing algorithms
+\cite{rabiner_schafer1978,quatieri2002}.
+
+\textbf{Algorithm 1. Autocorrelation Function.} We measure how similar a frame
+is to a delayed version of itself. After framing and windowing, we compute the
+short-time autocorrelation, normalise it by the zero-lag value and search for
+the strongest peak in a lag range corresponding to plausible pitch periods. If
+this peak is strong enough, we classify the frame as voiced and convert the
+peak lag into a fundamental frequency. Otherwise, we mark the frame as
+unvoiced.
+
+\begin{algorithm}[ht]
+\caption{Autocorrelation Function (ACF) Pitch Detection}
+\label{alg:acf_short}
+\begin{algorithmic}[1]
+\REQUIRE $x[n]$, $F_s$, frame length $N$, hop size $H$, window $w[n]$, pitch range $[f_{\min}, f_{\max}]$, thresholds $E_{\min}$, $\theta_{\text{acf}}$
+\ENSURE $F_{0,\text{acf}}[m]$, $\text{voiced}_{\text{acf}}[m]$
+\STATE $L \gets$ length of $x[n]$; \quad $M \gets \left\lfloor \dfrac{L-N}{H} \right\rfloor + 1$
+\STATE $k_{\min} \gets \left\lfloor \dfrac{F_s}{f_{\max}} \right\rfloor$, \quad
+       $k_{\max} \gets \left\lfloor \dfrac{F_s}{f_{\min}} \right\rfloor$
+\FOR{$m \gets 0$ \TO $M-1$}
+    \STATE $x_m[n] \gets x[n + mH]$, $0 \le n < N$; \quad $\tilde{x}_m[n] \gets x_m[n]\,w[n]$
+    \STATE $E_m \gets \sum_{n=0}^{N-1} \tilde{x}_m^2[n]$
+    \IF{$E_m < E_{\min}$}
+        \STATE $\text{voiced}_{\text{acf}}[m] \gets \text{false}$; \quad $F_{0,\text{acf}}[m] \gets 0$; \textbf{continue}
+    \ENDIF
+    \FOR{$k \gets 0$ \TO $k_{\max}$}
+        \STATE $R_m[k] \gets \sum_{n=0}^{N-1-k} \tilde{x}_m[n]\tilde{x}_m[n+k]$
+    \ENDFOR
+    \STATE $\hat{R}_m[k] \gets R_m[k] / R_m[0]$
+    \STATE $k_0 \gets \arg\max\limits_{k_{\min} \le k \le k_{\max}} \hat{R}_m[k]$; \quad $r_{\max} \gets \hat{R}_m[k_0]$
+    \IF{$r_{\max} < \theta_{\text{acf}}$}
+        \STATE $\text{voiced}_{\text{acf}}[m] \gets \text{false}$; \quad $F_{0,\text{acf}}[m] \gets 0$
+    \ELSE
+        \STATE $\text{voiced}_{\text{acf}}[m] \gets \text{true}$; \quad $F_{0,\text{acf}}[m] \gets F_s / k_0$
+    \ENDIF
+\ENDFOR
+\STATE Optionally apply median filtering to non-zero $F_{0,\text{acf}}[m]$.
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Algorithm 2. Average Magnitude Difference Function.}
+Instead of similarity, we measure how different the frame is from a delayed
+copy. For each lag, we compute the average absolute difference between the two
+signals. When the lag matches the pitch period, this difference is small. We
+therefore search for the minimum of the AMDF in the pitch lag range; if this
+minimum is low enough, we treat the frame as voiced and convert the lag into
+$F_0$ \cite{hess1983,noll1967}.
+
+\begin{algorithm}[ht]
+\caption{Average Magnitude Difference Function (AMDF) Pitch Detection}
+\label{alg:amdf_short}
+\begin{algorithmic}[1]
+\REQUIRE $x[n]$, $F_s$, $N$, $H$, $w[n]$, pitch range $[f_{\min}, f_{\max}]$, thresholds $E_{\min}$, $\theta_{\text{amdf}}$
+\ENSURE $F_{0,\text{amdf}}[m]$, $\text{voiced}_{\text{amdf}}[m]$
+\STATE $L \gets$ length of $x[n]$; \quad $M \gets \left\lfloor \dfrac{L-N}{H} \right\rfloor + 1$
+\STATE $k_{\min} \gets \left\lfloor \dfrac{F_s}{f_{\max}} \right\rfloor$, \quad
+       $k_{\max} \gets \left\lfloor \dfrac{F_s}{f_{\min}} \right\rfloor$
+\FOR{$m \gets 0$ \TO $M-1$}
+    \STATE $x_m[n] \gets x[n + mH]$; \quad $\tilde{x}_m[n] \gets x_m[n]\,w[n]$
+    \STATE $E_m \gets \sum_{n=0}^{N-1} \tilde{x}_m^2[n]$
+    \IF{$E_m < E_{\min}$}
+        \STATE $\text{voiced}_{\text{amdf}}[m] \gets \text{false}$; \quad $F_{0,\text{amdf}}[m] \gets 0$; \textbf{continue}
+    \ENDIF
+    \FOR{$k \gets 0$ \TO $k_{\max}$}
+        \STATE $D_m[k] \gets \dfrac{1}{N-k} \sum_{n=0}^{N-1-k}
+                \big|\tilde{x}_m[n] - \tilde{x}_m[n+k]\big|$
+    \ENDFOR
+    \STATE $k_0 \gets \arg\min\limits_{k_{\min} \le k \le k_{\max}} D_m[k]$; \quad $D_{\min} \gets D_m[k_0]$
+    \IF{$D_{\min} > \theta_{\text{amdf}}$}
+        \STATE $\text{voiced}_{\text{amdf}}[m] \gets \text{false}$; \quad $F_{0,\text{amdf}}[m] \gets 0$
+    \ELSE
+        \STATE $\text{voiced}_{\text{amdf}}[m] \gets \text{true}$; \quad $F_{0,\text{amdf}}[m] \gets F_s / k_0$
+    \ENDIF
+\ENDFOR
+\STATE Optionally smooth $F_{0,\text{amdf}}[m]$ with a median filter.
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Algorithm 3. Cepstral-Based Pitch Detection.}
+Here we move to the frequency domain. For each frame, we compute the DFT, take
+the log-magnitude spectrum and then compute the real cepstrum. Periodicity in
+time appears as a peak in the cepstrum at a quefrency close to the pitch
+period. We search for this peak in a quefrency range mapped from the pitch
+range; if the peak is high enough, we declare the frame voiced and convert the
+quefrency into $F_0$ \cite{bogert1963,noll1967,quatieri2002}.
+
+\begin{algorithm}[ht]
+\caption{Cepstral-Based Pitch Detection}
+\label{alg:cep_short}
+\begin{algorithmic}[1]
+\REQUIRE $x[n]$, $F_s$, $N$, $H$, $w[n]$, pitch range $[f_{\min}, f_{\max}]$, thresholds $E_{\min}$, $\theta_{\text{cep}}$
+\ENSURE $F_{0,\text{cep}}[m]$, $\text{voiced}_{\text{cep}}[m]$
+\STATE $L \gets$ length of $x[n]$; \quad $M \gets \left\lfloor \dfrac{L-N}{H} \right\rfloor + 1$
+\STATE $k_{\min} \gets \left\lfloor \dfrac{F_s}{f_{\max}} \right\rfloor$, \quad
+       $k_{\max} \gets \left\lfloor \dfrac{F_s}{f_{\min}} \right\rfloor$
+\STATE $q_{\min} \gets k_{\min}$; \quad $q_{\max} \gets k_{\max}$
+\FOR{$m \gets 0$ \TO $M-1$}
+    \STATE $x_m[n] \gets x[n + mH]$; \quad $\tilde{x}_m[n] \gets x_m[n]\,w[n]$
+    \STATE $E_m \gets \sum_{n=0}^{N-1} \tilde{x}_m^2[n]$
+    \IF{$E_m < E_{\min}$}
+        \STATE $\text{voiced}_{\text{cep}}[m] \gets \text{false}$; \quad $F_{0,\text{cep}}[m] \gets 0$; \textbf{continue}
+    \ENDIF
+    \STATE $X_m[k] \gets \sum_{n=0}^{N-1} \tilde{x}_m[n] e^{-j 2\pi kn/N}$, $0 \le k < N$
+    \STATE $S_m[k] \gets \log\big(|X_m[k]| + \varepsilon\big)$
+    \STATE $c_m[q] \gets \dfrac{1}{N} \sum_{k=0}^{N-1} S_m[k] e^{j 2\pi k q/N}$, $0 \le q < N$
+    \STATE $q_0 \gets \arg\max\limits_{q_{\min} \le q \le q_{\max}} c_m[q]$; \quad $c_{\max} \gets c_m[q_0]$
+    \IF{$c_{\max} < \theta_{\text{cep}}$}
+        \STATE $\text{voiced}_{\text{cep}}[m] \gets \text{false}$; \quad $F_{0,\text{cep}}[m] \gets 0$
+    \ELSE
+        \STATE $\text{voiced}_{\text{cep}}[m] \gets \text{true}$; \quad $F_{0,\text{cep}}[m] \gets F_s / q_0$
+    \ENDIF
+\ENDFOR
+\STATE Optionally apply temporal smoothing to $F_{0,\text{cep}}[m]$.
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+% ==========================================
+% 5 EXPERIMENTS AND COMPARATIVE EVALUATION
+% ==========================================
+\section{Experiments and Comparative Evaluation}
+
+In this section, we briefly describe how we evaluate the three algorithms and
+present two experiments: a direct comparison of pitch contours against a
+reference method, and an application to speaker recognition. All experiments
+are implemented in Python using \texttt{librosa} and \texttt{scikit-learn}
+\cite{mcfee_librosa2015,sklearn2011}.
+
+\subsection{Experiment 1: Pitch Detection Accuracy}
+
+\subsubsection{Objective and Experimental Setup}
+The objective of this experiment is to evaluate the pitch--tracking performance of three classical pitch--estimation methods: \textbf{Autocorrelation Function (ACF)}, \textbf{Average Magnitude Difference Function (AMDF)}, and \textbf{Cepstral Analysis}. For reference, we adopt the \textbf{pYIN} estimator from the \texttt{librosa} library as the ground truth. pYIN is widely recognized for its robustness against noise, its ability to model uncertainty through probabilistic inference, and its strong resistance to octave and halving errors. All algorithms were evaluated on the same set of voiced frames after preprocessing and frame alignment.
+
+\subsubsection{Evaluation Metric}
+To quantify the deviation between the estimated pitch $F_{0,\text{alg}}$ and the reference pitch $F_{0,\text{true}}$, we compute the \textbf{Mean Absolute Error (MAE)} over all frames where both sequences indicate voicing:
+
+\begin{equation}
+    \mathrm{MAE} = \frac{1}{N} \sum_{i=1}^{N} \left| F_{0,\text{alg}}[i] - F_{0,\text{true}}[i] \right|,
+\end{equation}
+
+where $N$ is the total number of aligned voiced frames. MAE provides a direct measure of both stability and accuracy of each pitch--tracking method.
+
+\subsubsection{Qualitative Analysis of Results}
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{raw_speech_frame_acf_findingPattern.png}
+        \caption{Autocorrelation of a speech frame, showing periodic structure and detected lag corresponding to the fundamental frequency.}
+        \label{fig:acf_pattern}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{pitch_contour_comparison.png}
+        \caption{Pitch contour comparison between ACF, Cepstrum, and the pYIN ground truth.}
+        \label{fig:pitch_contour}
+    \end{minipage}
+\end{figure}
+
+\paragraph{Autocorrelation Behavior (Fig.~\ref{fig:acf_pattern}).}
+The autocorrelation function exhibits a clear oscillatory pattern, and the first significant peak beyond lag~0 reveals the fundamental period of the voiced segment. The detected lag in this example corresponds to approximately 173.9\,Hz, consistent with the expected pitch. While ACF is effective at reinforcing periodicity, the decay and variability of successive peaks explain its vulnerability to octave jumps, particularly in noisy or transitional regions of speech.
+
+\paragraph{Pitch Contour Comparison (Fig.~\ref{fig:pitch_contour}).}
+The pitch contour visualization highlights the characteristic behavior of each algorithm:
+
+\begin{itemize}
+    \item \textbf{ACF:} Although ACF successfully identifies many voiced segments, its contour contains frequent \textit{octave errors} and abrupt fluctuations. This instability arises because ACF can misinterpret harmonic peaks as the true period.
+    
+    \item \textbf{AMDF:} (Not shown in this visualization.) AMDF tends to follow the general pitch trend but exhibits higher frame--to--frame jitter due to its sensitivity to amplitude differences rather than periodic reinforcement.
+    
+    \item \textbf{Cepstral Analysis:} The cepstral contour aligns closely with the ground truth across the entire utterance. Its strong peak selection in the quefrency domain makes it robust against formant interference and results in smoother transitions with fewer octave deviations.
+\end{itemize}
+
+Overall, the qualitative results indicate that Cepstral Analysis produces the most stable and accurate pitch contour, while ACF and AMDF show larger deviations, especially during rapid spectral transitions or low--energy regions.
+
+\subsection{Experiment 2: Speaker Recognition Using Pitch Features}
+
+In the second experiment, we study how each pitch detection algorithm behaves
+in a simple speaker recognition task. For every recording in our dataset, we
+first estimate a pitch contour using one of the three methods (ACF, AMDF or
+cepstral). From the voiced $F_0$ values we extract a small set of statistical
+features (mean, standard deviation, minimum, maximum and median). These feature
+vectors are then used to train a Random Forest classifier to predict the
+speaker identity, with a standard train–test split, following basic principles
+of pattern recognition \cite{furui_speaker_recognition,reynolds1995,
+bishop2006,sklearn2011}.
+
+Figure~\ref{fig:confusion_matrices} shows the confusion matrices obtained for
+the three systems: one based on ACF pitch features, one on AMDF features and
+one on cepstral features. A stronger diagonal indicates better speaker
+separation.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.32\linewidth]{confusion_matrix_acf.png}
+    \includegraphics[width=0.32\linewidth]{confusion_matrix_amdf.png}
+    \includegraphics[width=0.32\linewidth]{confusion_matrix_cepstrum.png}
+    \caption{Confusion matrices for the speaker recognition experiment.
+    From left to right: system based on Algorithm~1 (ACF) pitch features,
+    Algorithm~2 (AMDF) pitch features and Algorithm~3 (Cepstral) pitch
+    features.}
+    \label{fig:confusion_matrices}
+\end{figure}
+
+Overall, we observe that the systems using ACF and cepstral pitch features tend
+to produce clearer diagonals and fewer off-diagonal errors, while the
+AMDF-based system shows more confusion between speakers. This suggests that
+more accurate and stable pitch tracking leads to more discriminative
+speaker-level features, even when only very simple statistics are used
+\cite{furui_speaker_recognition,reynolds1995,hansen2008}.
+
+% ==========================================
+% 6 CONCLUSION
+% ==========================================
+\clearpage
+\section{Conclusion}
+
+In this report we have taken a complete journey from theory to practical
+evaluation of classical pitch detection methods for speech. We began by
+reviewing the main time-domain and frequency-domain approaches, with a focus on
+autocorrelation, AMDF and cepstral analysis, and by formalising the pitch
+tracking problem in a short-time framework \cite{rabiner_schafer1978,
+rabiner_pitch_survey,quatieri2002,oppenheim_schafer2010}. Based on this
+formulation, we derived explicit algorithms and pseudocodes that can be
+implemented and reused in other signal-processing projects.
+
+Through our experiments, we compared the three algorithms on real speech
+recordings using pYIN as a reference tracker, and we visualised how their pitch
+contours behave in voiced, unvoiced and transition regions
+\cite{cheveigne_kawahara2002,mcfee_librosa2015}. The results confirmed that all
+three approaches can capture the general pitch trajectory, but with clear
+differences in robustness: the autocorrelation and cepstral methods provided
+smoother and more reliable estimates on our data, while the AMDF method was
+more sensitive to noise and threshold choices. A second experiment showed that
+these differences also matter at the application level: when pitch statistics
+are used as features for a simple speaker recognition system, the systems based
+on ACF and cepstral features yielded clearer confusion matrices and fewer
+speaker confusions than the AMDF-based system, which is consistent with
+findings in the speaker recognition literature \cite{furui_speaker_recognition,
+reynolds1995,hansen2008}.
+
+Overall, the study illustrates that well-understood ``classical'' DSP
+techniques remain effective for pitch detection when carefully designed and
+tuned. At the same time, the experiments highlight the importance of consistent
+parameter settings, appropriate thresholds and post-processing when moving from
+theory to real recordings. As future work, we plan to extend this framework to
+larger and more varied speech corpora, incorporate ground-truth annotations
+where available, and compare these traditional methods with modern neural pitch
+trackers within the same evaluation pipeline \cite{drugman2012,eyben2010}.
+
+% ==========================================
+% REFERENCES
+% ==========================================
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{rabiner_schafer1978}
+L.~R. Rabiner and R.~W. Schafer,
+\textit{Digital Processing of Speech Signals}.
+Prentice Hall, 1978.
+
+\bibitem{oppenheim_schafer2010}
+A.~V. Oppenheim and R.~W. Schafer,
+\textit{Discrete-Time Signal Processing}, 3rd~ed.
+Prentice Hall, 2010.
+
+\bibitem{deller2000}
+J.~R. Deller, J.~H. L. Hansen and J.~G. Proakis,
+\textit{Discrete-Time Processing of Speech Signals}.
+IEEE Press, 2000.
+
+\bibitem{benesty2008}
+J.~Benesty, M.~M. Sondhi and Y.~Huang (eds.),
+\textit{Handbook of Speech Processing}.
+Springer, 2008.
+
+\bibitem{quatieri2002}
+T.~F. Quatieri,
+\textit{Discrete-Time Speech Signal Processing: Principles and Practice}.
+Prentice Hall, 2002.
+
+\bibitem{hansen2008}
+J.~H. L. Hansen and T.~Hasan,
+``Speaker recognition by machines and humans: A tutorial review,''
+\textit{IEEE Signal Processing Magazine}, vol.~35, no.~3, pp.~74--99, 2018.
+
+\bibitem{rabiner_pitch_survey}
+L.~R. Rabiner,
+``On the use of autocorrelation analysis for pitch detection,''
+\textit{IEEE Transactions on Acoustics, Speech, and Signal Processing},
+vol.~25, no.~1, pp.~24--33, 1977.
+
+\bibitem{hess1983}
+W.~J. Hess,
+\textit{Pitch Determination of Speech Signals}.
+Springer, 1983.
+
+\bibitem{cheveigne_kawahara2002}
+A.~de Cheveign\'e and H.~Kawahara,
+``YIN, a fundamental frequency estimator for speech and music,''
+\textit{Journal of the Acoustical Society of America},
+vol.~111, no.~4, pp.~1917--1930, 2002.
+
+\bibitem{drugman2012}
+T.~Drugman and A.~Alwan,
+``Joint robust voicing detection and pitch estimation based on residual harmonics,''
+in \textit{Proc. Interspeech}, 2011, pp.~1973--1976.
+
+\bibitem{airas2008}
+M.~Airas and P.~Alku,
+``A comparison of multiple pitch detection algorithms in sustained vowel,''
+in \textit{Proc. Interspeech}, 2008.
+
+\bibitem{eyben2010}
+F.~Eyben, M.~Wöllmer and B.~Schuller,
+``OpenSMILE: The Munich versatile and fast open-source audio feature extractor,''
+in \textit{Proc. ACM Multimedia}, 2010, pp.~1459--1462.
+
+\bibitem{kleijn1998}
+W.~B. Kleijn and K.~K. Paliwal (eds.),
+\textit{Speech Coding and Synthesis}.
+Elsevier, 1998.
+
+\bibitem{noll1967}
+A.~M. Noll,
+``Cepstrum pitch determination,''
+\textit{Journal of the Acoustical Society of America},
+vol.~41, no.~2, pp.~293--309, 1967.
+
+\bibitem{bogert1963}
+B.~P. Bogert, M.~J.~R. Healy and J.~W. Tukey,
+``The quefrency analysis of time series for echoes: Cepstrum, pseudo-autocovariance, cross-cepstrum, and saphe cracking,''
+in \textit{Proc. Symposium on Time Series Analysis}, Wiley, 1963, pp.~209--243.
+
+\bibitem{liu1968}
+S.~Liu,
+``Pitch detection and voicing decision for speech coding,''
+\textit{IEEE Transactions on Communications Technology},
+vol.~16, no.~2, pp.~141--148, 1968.
+
+\bibitem{atak1999}
+O.~Atak and G.~F. Boudreaux-Bartels,
+``Time-domain pitch determination of speech signals using the average magnitude difference function,''
+\textit{IEEE Signal Processing Letters},
+vol.~6, no.~8, pp.~211--214, 1999.
+
+\bibitem{furui_speaker_recognition}
+S.~Furui,
+``Speaker recognition,''
+in \textit{Handbook of Speech Processing},
+J.~Benesty, M.~M. Sondhi and Y.~Huang, Eds.
+Springer, 2008, pp.~623--653.
+
+\bibitem{reynolds1995}
+D.~A. Reynolds,
+``Speaker identification and verification using Gaussian mixture speaker models,''
+\textit{Speech Communication},
+vol.~17, no.~1--2, pp.~91--108, 1995.
+
+\bibitem{bishop2006}
+C.~M. Bishop,
+\textit{Pattern Recognition and Machine Learning}.
+Springer, 2006.
+
+\bibitem{mcfee_librosa2015}
+B.~McFee, C.~Raffel, D.~Liang, D.~P.~W. Ellis, M.~McVicar, E.~Battenberg
+and O.~Nieto,
+``librosa: Audio and music signal analysis in Python,''
+in \textit{Proc. 14th Python in Science Conference}, 2015, pp.~18--25.
+
+\bibitem{mauch2014}
+M.~Mauch and S.~Dixon,
+``pYIN: A fundamental frequency estimator using probabilistic threshold distributions,''
+in \textit{Proc. IEEE ICASSP}, 2014, pp.~659--663.
+
+\bibitem{sklearn2011}
+F.~Pedregosa et al.,
+``Scikit-learn: Machine learning in Python,''
+\textit{Journal of Machine Learning Research},
+vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{oliphant2006}
+T.~E. Oliphant,
+\textit{A Guide to NumPy}.
+Trelgol Publishing, 2006.
+
+\bibitem{hunter_matplotlib2007}
+J.~D. Hunter,
+``Matplotlib: A 2D graphics environment,''
+\textit{Computing in Science \& Engineering},
+vol.~9, no.~3, pp.~90--95, 2007.
+
+\bibitem{vanrossum1995}
+G.~van Rossum,
+``Python tutorial,''
+Technical Report CS-R9526, CWI, 1995.
+
+\end{thebibliography}
+
+\end{document}
